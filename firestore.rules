@@ -1,0 +1,85 @@
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: products
+// Document ID: {productId} (slug)
+// Fields:
+//   - id: string (required)
+//   - name: string (required)
+//   - origin: string (required)
+//   - audioUrl: string (required)
+//   - description: string
+//   - facts: list of strings
+//   - seasonalContent: map (required)
+//     - summer, autumn, winter, spring: map
+//       - image: string (required)
+//       - text: string (required)
+//       - video: string
+//
+// Collection: scans
+// Document ID: auto-generated
+// Fields:
+//   - productId: string (required)
+//   - timestamp: timestamp (required)
+//   - location: map
+//     - city: string
+//     - country: string
+//   - device: string
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "ricardo@codename.cl" && request.auth.token.email_verified == true));
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll(['id', 'name', 'origin', 'audioUrl', 'seasonalContent']) &&
+             data.id is string && data.name is string && data.origin is string &&
+             data.audioUrl is string && data.seasonalContent is map;
+    }
+
+    function isValidScan(data) {
+      return data.keys().hasAll(['productId', 'timestamp']) &&
+             data.productId is string && data.timestamp is timestamp;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /products/{productId} {
+      // Products are publicly readable so users can see the experience
+      allow read: if true;
+      // Only admins can manage products
+      allow write: if isAdmin() && isValidProduct(request.resource.data);
+    }
+
+    match /scans/{scanId} {
+      // Anyone can record a scan (public write)
+      allow create: if isValidScan(request.resource.data);
+      // Only admins can read/list scans for analytics
+      allow read: if isAdmin();
+      allow update, delete: if false;
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAdmin();
+    }
+  }
+}

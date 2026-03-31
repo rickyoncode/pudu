@@ -1,0 +1,66 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "A phygital product in the Lasercrafts ecosystem.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique slug for the product (e.g., 'pudu-serie1')" },
+        "name": { "type": "string", "description": "Display name of the product" },
+        "origin": { "type": "string", "description": "Geographic origin of the product" },
+        "audioUrl": { "type": "string", "description": "URL to the ambient audio file" },
+        "description": { "type": "string", "description": "General description of the species" },
+        "facts": { "type": "array", "items": { "type": "string" }, "description": "Educational facts" },
+        "seasonalContent": {
+          "type": "object",
+          "properties": {
+            "summer": { "$ref": "SeasonalData" },
+            "autumn": { "$ref": "SeasonalData" },
+            "winter": { "$ref": "SeasonalData" },
+            "spring": { "$ref": "SeasonalData" }
+          }
+        }
+      },
+      "required": ["id", "name", "origin", "audioUrl", "seasonalContent"]
+    },
+    "SeasonalData": {
+      "title": "Seasonal Data",
+      "description": "Content specific to a season.",
+      "type": "object",
+      "properties": {
+        "image": { "type": "string" },
+        "text": { "type": "string" },
+        "video": { "type": "string" }
+      },
+      "required": ["image", "text"]
+    },
+    "Scan": {
+      "title": "Scan",
+      "description": "A record of an NFC scan event.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "location": {
+          "type": "object",
+          "properties": {
+            "city": { "type": "string" },
+            "country": { "type": "string" }
+          }
+        },
+        "device": { "type": "string" }
+      },
+      "required": ["productId", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Collection of phygital products."
+    },
+    "/scans/{scanId}": {
+      "schema": "Scan",
+      "description": "Log of NFC scan events for analytics."
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "name": "Lasercrafts Portal",
+  "description": "Plataforma de Experiencia Phygital para productos de manufactura premium con conexión territorial.",
+  "requestFramePermissions": ["geolocation"]
+}
